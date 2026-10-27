@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Runs the WordPress integration suite against a throwaway MariaDB container.
+# Usage: bin/integration [phpunit args...]
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PHP_VERSION="${PHP_VERSION:-8.3}"
+export DEV_IMAGE="edge-cache-tags-dev:${PHP_VERSION}"
+export VENDOR_VOLUME="${VENDOR_VOLUME:-edge-cache-tags-vendor-${PHP_VERSION}}"
+if ! docker image inspect "$DEV_IMAGE" >/dev/null 2>&1; then
+  docker build -q --build-arg PHP_VERSION="$PHP_VERSION" -t "$DEV_IMAGE" -f "$ROOT/docker/Dockerfile" "$ROOT/docker" >/dev/null
+fi
+COMPOSE=(docker compose -f "$ROOT/docker/compose.yml")
+trap '"${COMPOSE[@]}" down --remove-orphans >/dev/null 2>&1 || true' EXIT
+"${COMPOSE[@]}" run --rm php vendor/bin/phpunit -c phpunit-integration.xml.dist "$@"

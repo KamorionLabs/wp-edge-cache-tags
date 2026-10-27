@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Runs a command in the PHP dev image with the repository mounted at /app.
+# Usage: bin/dev <command...>    (PHP_VERSION=8.1 bin/dev vendor/bin/phpunit)
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PHP_VERSION="${PHP_VERSION:-8.3}"
+IMAGE="edge-cache-tags-dev:${PHP_VERSION}"
+if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+  docker build -q --build-arg PHP_VERSION="$PHP_VERSION" -t "$IMAGE" -f "$ROOT/docker/Dockerfile" "$ROOT/docker" >/dev/null
+fi
+TTY=()
+[ -t 1 ] && TTY=(-t)
+# vendor/ lives in a named volume: faster on macOS and safe on filesystems
+# (exFAT, network shares) where Composer cannot extract archives in place.
+VENDOR_VOLUME="${VENDOR_VOLUME:-edge-cache-tags-vendor-${PHP_VERSION}}"
+exec docker run --rm "${TTY[@]}" -v "$ROOT":/app -v "$VENDOR_VOLUME":/app/vendor -w /app "$IMAGE" "$@"

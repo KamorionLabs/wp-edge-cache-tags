@@ -1,0 +1,35 @@
+name: edge-cache-tags-tests
+
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: wordpress_test
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    tmpfs:
+      - /var/lib/mysql
+
+  php:
+    image: ${DEV_IMAGE:-edge-cache-tags-dev:8.3}
+    working_dir: /app
+    volumes:
+      - ..:/app
+      - vendor:/app/vendor
+    environment:
+      WP_TESTS_DB_HOST: db
+      WP_TESTS_DB_NAME: wordpress_test
+      WP_TESTS_DB_USER: root
+      WP_TESTS_DB_PASSWORD: root
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  vendor:
+    external: true
+    name: ${VENDOR_VOLUME:-edge-cache-tags-vendor-8.3}
