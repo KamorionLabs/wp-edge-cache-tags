@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-10-27
+## [0.1.0] - 2026-12-07
 
 ### Added
 - Cache tag header (`x-cache-tags` by default) on front-end responses (`wp` action) and REST responses (`rest_post_dispatch`).
