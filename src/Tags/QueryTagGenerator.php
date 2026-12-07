@@ -61,7 +61,7 @@ final class QueryTagGenerator {
 					$builder->add( 'front' );
 				}
 			}
-			foreach ( $query->posts as $post ) {
+			foreach ( $query->posts ?? array() as $post ) {
 				$id = $post instanceof \WP_Post ? $post->ID : (int) $post;
 				if ( $id > 0 ) {
 					$builder->add( 'post-' . $id );
@@ -89,7 +89,7 @@ final class QueryTagGenerator {
 			}
 		}
 
-		foreach ( $query->posts as $post ) {
+		foreach ( $query->posts ?? array() as $post ) {
 			if ( $post instanceof \WP_Post ) {
 				$builder->add_detail( 'post-' . $post->ID, 'archive-' . $post->post_type );
 			} elseif ( is_numeric( $post ) && (int) $post > 0 ) {
