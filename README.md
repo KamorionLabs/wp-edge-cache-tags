@@ -233,6 +233,13 @@ make check              # all of the above
 PHP_VERSION=8.1 make install test-unit
 ```
 
+## Releasing
+
+1. Bump the version in the plugin header, `EDGE_CACHE_TAGS_VERSION` and the `Stable tag` of `readme.txt`, and move the `Unreleased` entries of `CHANGELOG.md` under `## [x.y.z] - YYYY-MM-DD`.
+2. Merge to `main`, then tag that commit: `git tag vx.y.z && git push origin vx.y.z`.
+
+The `Release` workflow checks that the four versions match the tag and that the tag is on `main`, runs the CI, and publishes a GitHub release with `edge-cache-tags-x.y.z.zip` (built by `git archive`, so without the `export-ignore` paths), its SHA-256 and the changelog section as notes.
+
 ## Credits
 
 The mapping from `WP_Query` to keys and the list of purge events are inspired by
